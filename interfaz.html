@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Comparador de Botellas de Agua</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            background-image: url("botella.jpg");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .contenedor {
+            background-color: rgba(255, 255, 255, 0.85);
+            margin: 50px auto;
+            padding: 20px;
+            width: 80%;
+            border-radius: 10px;
+        }
+
+        table {
+            margin: auto;
+            border-collapse: collapse;
+            width: 80%;
+            background-color: white;
+        }
+
+        th, td {
+            border: 1px solid black;
+            padding: 10px;
+        }
+
+        button {
+            margin: 5px;
+            padding: 10px 15px;
+            border: none;
+            background-color: #0077b6;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #023e8a;
+        }
+
+        .btn-eliminar {
+            background-color: red;
+        }
+
+        .btn-eliminar:hover {
+            background-color: darkred;
+        }
+
+        input {
+            padding: 8px;
+            margin: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+<h1>💧 Botellas de Agua</h1>
+
+<h3>Agregar / Editar botella</h3>
+<input type="text" id="nombre" placeholder="Nombre">
+<input type="number" id="precio" placeholder="Precio">
+<input type="text" id="litros" placeholder="Ej: 500ml o 1L">
+<br><br>
+<button onclick="guardar()">Guardar</button>
+
+<h3>Lista de botellas</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>✔</th>
+            <th>#</th>
+            <th>Nombre</th>
+            <th>Precio (Bs)</th>
+            <th>Cantidad</th>
+            <th>Acción</th>
+        </tr>
+    </thead>
+    <tbody id="tabla"></tbody>
+</table>
+
+<br>
+
+<button onclick="ordenarMenor()">Ordenar menor a mayor</button>
+<button onclick="ordenarMayor()">Ordenar mayor a menor</button>
+<button onclick="comparar()">Comparar</button>
+<button class="btn-eliminar" onclick="eliminarSeleccionados()">Eliminar seleccionados</button>
+
+<h3 id="resultado"></h3>
+
+</div>
+
+<script>
+
+let botellas = [
+    {nombre: "Pequeña", precio: 2, litros: "500ml"},
+    {nombre: "Mediana", precio: 4, litros: "1L"},
+    {nombre: "Grande", precio: 7, litros: "2L"}
+];
+
+let editando = -1;
+
+function mostrar() {
+    let tabla = document.getElementById("tabla");
+    tabla.innerHTML = "";
+
+    botellas.forEach((b, index) => {
+        tabla.innerHTML += `
+            <tr>
+                <td><input type="checkbox" class="check" value="${index}"></td>
+                <td>${index + 1}</td>
+                <td>${b.nombre}</td>
+                <td>${b.precio}</td>
+                <td>${b.litros}</td>
+                <td>
+                    <button onclick="editar(${index})">Editar</button>
+                </td>
+            </tr>
+        `;
+    });
+}
+
+function guardar() {
+    let nombre = document.getElementById("nombre").value;
+    let precio = parseFloat(document.getElementById("precio").value);
+    let litros = document.getElementById("litros").value;
+
+    if(nombre === "" || isNaN(precio) || litros === "") {
+        alert("Completa todos los campos");
+        return;
+    }
+
+    if(editando === -1) {
+
+        if(botellas.length >= 10) {
+            alert("Máximo 10 botellas");
+            return;
+        }
+
+        botellas.push({nombre, precio, litros});
+        alert("Guardado en posición: " + botellas.length);
+
+    } else {
+        botellas[editando] = {nombre, precio, litros};
+        editando = -1;
+    }
+
+    mostrar();
+
+    document.getElementById("nombre").value = "";
+    document.getElementById("precio").value = "";
+    document.getElementById("litros").value = "";
+}
+
+function editar(index) {
+    let b = botellas[index];
+
+    document.getElementById("nombre").value = b.nombre;
+    document.getElementById("precio").value = b.precio;
+    document.getElementById("litros").value = b.litros;
+
+    editando = index;
+}
+
+function eliminarSeleccionados() {
+    let checks = document.querySelectorAll(".check:checked");
+
+    let indices = [];
+    checks.forEach(c => indices.push(parseInt(c.value)));
+
+    botellas = botellas.filter((_, index) => !indices.includes(index));
+
+    mostrar();
+}
+
+function ordenarMenor() {
+    botellas.sort((a, b) => a.precio - b.precio);
+    mostrar();
+}
+
+function ordenarMayor() {
+    botellas.sort((a, b) => b.precio - a.precio);
+    mostrar();
+}
+
+function comparar() {
+    let barata = botellas.reduce((a, b) => a.precio < b.precio ? a : b);
+    let cara = botellas.reduce((a, b) => a.precio > b.precio ? a : b);
+
+    let cantidad = Math.floor(cara.precio / barata.precio);
+
+    document.getElementById("resultado").innerText =
+        `Con la más cara (${cara.precio} Bs) puedes comprar ${cantidad} de las más baratas (${barata.precio} Bs).`;
+}
+
+mostrar();
+
+</script>
+
+</body>
+</html>
